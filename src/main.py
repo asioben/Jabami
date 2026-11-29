@@ -2,6 +2,9 @@ from chat import *
 from speech_to_text import Voice
 import json
 from text_to_speech import Speech
+from interface import WindowUI
+from PyQt5.QtWidgets import QApplication
+import sys
 
 #flag
 #///
@@ -21,7 +24,6 @@ def init_voice():
             new_data = json.load(file)
     return new_data
 
-
 def main():
     #Init Voice
     if(LISTEN_INPUT):
@@ -32,6 +34,15 @@ def main():
     speech_object = None
     if(SPEECH):
           speech_object = Speech("assistant","../credentials/en_female.wav","The exact words spoken in reference.wav.","english")
+
+     #Init Interface
+    App = QApplication(sys.argv)
+    interface = WindowUI()
+    interface.add_text("Text")
+    App.exec()
+    #interface.run_window()
+
+    
 
     #Vosk
     print("Chat History with", MODEL)
@@ -46,7 +57,6 @@ def main():
     if(LISTEN_INPUT):    
           voice_object.init_streaming()
 
-     
     loop = True
     stop_message = 'b'
     decorator = '\nMe:'
@@ -61,7 +71,7 @@ def main():
                     chat_wrapper(prompt,messages,None,False,MODEL)
               else:
                    loop = False
-              
+    
     if SPEECH:
           speech_object.destroy()
 

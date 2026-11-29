@@ -4,7 +4,8 @@ Step:
 2. Give it tools
 3. Give it memory before loops?
 4. Maybe get a todo app ? (or made one?) (OPTIONAL)
-5. Create an interface
+5. Create an interface window
+6. Create an avatar
 
 ---BEGIN---
 1. Install Ollama (DONE)
@@ -53,7 +54,19 @@ I'll go look for a way to answer with its own voice and also give her a new inte
  ====================EVERYTHING UP IS DONE====================
 
  ====================TO DO====================
-5.Create an interface for the chat/avatar
+5.Create an interface for the chat
 This is a huge step, I need to go look for a convenable and smooth gui python library 
 
-5.1 Find 
+---BEGIN---
+5.1 Find a library
+Finally I choose PyQT for doing the ui
+---END---
+
+5.2 Make quick prototype
+5.2.1 Add text to the UI
+Multiple problems:
+- QT take all the space on the main thread
+- Need to create a second thread to manipulate the window
+- To modify the UI, I must use signals
+I need to find solutions for these problems
+5.2.2 Make something beautiful
