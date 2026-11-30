@@ -69,4 +69,7 @@ Multiple problems:
 - Need to create a second thread to manipulate the window
 - To modify the UI, I must use signals
 I need to find solutions for these problems
+One idea I have is to run interface through 
+another process (or call it via the terminal)
+and communicate to the main program with files (or something else)
 5.2.2 Make something beautiful

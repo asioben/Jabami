@@ -1,4 +1,6 @@
 import sys
+import threading
+import json
 
 from PyQt5.QtWidgets import (
     QApplication, 
@@ -8,7 +10,23 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-#from PyQt5.QtCore import Qt
+from PyQt5.QtCore import QObject, pyqtSignal
+
+class MessageBridge(QObject):
+    message_received = pyqtSignal(str)
+
+class MessageListener(threading.Thread):
+    def __init__(self, bridge):
+        super().__init__(daemon=True)
+        self.bridge = bridge
+    
+    def run(self):
+        while True:
+            message = sys.stdin.readline()
+            #command = json.load(message)
+            if not message:
+                break
+            self.bridge.message_received.emit(message.strip())
 
 class Window(QMainWindow):
     def __init__(self, title, size):
@@ -19,13 +37,19 @@ class Window(QMainWindow):
         self.show()
 
 class WindowUI():
-    def __init__(self):
-        self.window = Window("Jabami", (800, 600))
+    def __init__(self, title, size):
+        self.window = Window(title, size)
         
         self.box_layout = QVBoxLayout()
 
         self.container = QWidget()
         self.container.setLayout(self.box_layout)
+
+        self.bridge = MessageBridge()
+        self.bridge.message_received.connect(self.add_text)
+
+        self.listener = MessageListener(self.bridge)
+        self.listener.start()
 
         self.window.setCentralWidget(self.container)
 
@@ -42,13 +66,15 @@ class WindowUI():
         self.box_layout.addWidget(label)
         #self.box_text.append(text)
 
-def run_window():
+def main():
     App = QApplication(sys.argv)
-    App.exec()
-    sys.exit()
 
-#App = QApplication(sys.argv)
+    window = WindowUI("Jabami", (800, 600))
+    #window.add_text("test")
+   
+    
+    sys.exit(App.exec())
+    #print(sys.stdin.readline())
 
-#window = WindowUI()
-
-#sys.exit(App.exec())
+if __name__ == "__main__":
+    main()

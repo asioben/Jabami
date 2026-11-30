@@ -2,20 +2,19 @@ from chat import *
 from speech_to_text import Voice
 import json
 from text_to_speech import Speech
-from interface import WindowUI
-from PyQt5.QtWidgets import QApplication
 import sys
+import subprocess
 
 #flag
 #///
 
 #LISTEN_INPUT: Flag for inputing 
 #False for inputing, True for listening
-LISTEN_INPUT = True
+LISTEN_INPUT = False
 
 #SPEECH: Activate the model to speak
 #False for none, True for speech
-SPEECH = True
+SPEECH = False
 
 MODEL = "mistral"
 
@@ -35,14 +34,24 @@ def main():
     if(SPEECH):
           speech_object = Speech("assistant","../credentials/en_female.wav","The exact words spoken in reference.wav.","english")
 
-     #Init Interface
+    """ #Init Interface
     App = QApplication(sys.argv)
     interface = WindowUI()
     interface.add_text("Text")
     App.exec()
     #interface.run_window()
 
+    """
+    uiWindow = subprocess.Popen([
+         sys.executable,
+         "interface.py"
+    ],stdin=subprocess.PIPE,
+    stdout=subprocess.PIPE,
+    text=True,
+    bufsize=1
+    )
     
+    print("App ready")
 
     #Vosk
     print("Chat History with", MODEL)
@@ -58,8 +67,9 @@ def main():
           voice_object.init_streaming()
 
     loop = True
-    stop_message = 'b'
+    stop_message = 'a'
     decorator = '\nMe:'
+    prompt = ""
     while loop:
          if(LISTEN_INPUT):
               loop, prompt = voice_object.listen(decorator,stop_message)
@@ -71,6 +81,12 @@ def main():
                     chat_wrapper(prompt,messages,None,False,MODEL)
               else:
                    loop = False
+         if prompt != "" and uiWindow.poll() != False:
+              command = "test"
+              uiWindow.stdin.write(json.dumps(command) + '\n')
+              uiWindow.stdin.flush()
+              response = uiWindow.stdout.readline()
+              print(response)
     
     if SPEECH:
           speech_object.destroy()
