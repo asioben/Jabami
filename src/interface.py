@@ -26,7 +26,7 @@ class MessageListener(threading.Thread):
             #command = json.load(message)
             if not message:
                 break
-            self.bridge.message_received.emit(message.strip())
+            self.bridge.message_received.emit(message)
 
 class Window(QMainWindow):
     def __init__(self, title, size):
@@ -37,8 +37,9 @@ class Window(QMainWindow):
         self.show()
 
 class WindowUI():
-    def __init__(self, title, size):
+    def __init__(self, title, size, App):
         self.window = Window(title, size)
+        self.App = App
         
         self.box_layout = QVBoxLayout()
 
@@ -46,7 +47,7 @@ class WindowUI():
         self.container.setLayout(self.box_layout)
 
         self.bridge = MessageBridge()
-        self.bridge.message_received.connect(self.add_text)
+        self.bridge.message_received.connect(self.command_manager)
 
         self.listener = MessageListener(self.bridge)
         self.listener.start()
@@ -54,6 +55,14 @@ class WindowUI():
         self.window.setCentralWidget(self.container)
 
         #self.box_text = []
+
+    def command_manager(self, message):
+        #print(command)
+        command = json.loads(message)
+        if command["ACTION"] == "ADD_TEXT":
+            self.add_text(command["DATA"])
+        elif command["ACTION"] == "STOP":
+            self.App.exit()
 
     def add_text(self, text):
         #label definitions
@@ -69,9 +78,8 @@ class WindowUI():
 def main():
     App = QApplication(sys.argv)
 
-    window = WindowUI("Jabami", (800, 600))
+    window = WindowUI("Jabami", (800, 600), App)
     #window.add_text("test")
-   
     
     sys.exit(App.exec())
     #print(sys.stdin.readline())

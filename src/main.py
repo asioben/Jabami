@@ -82,11 +82,15 @@ def main():
               else:
                    loop = False
          if prompt != "" and uiWindow.poll() != False:
-              command = "test"
-              uiWindow.stdin.write(json.dumps(command) + '\n')
+              #command = "Me: " + prompt + '\n' + "AI: " + str(messages[-1]["content"])
+              if loop == False:
+                   command = {"ACTION" : "STOP",
+                              "DATA": None}
+              else:
+                    command = {"ACTION": "ADD_TEXT",
+                         "DATA": messages[-1]["content"]}
+              uiWindow.stdin.write(json.dumps(command) + "\n")
               uiWindow.stdin.flush()
-              response = uiWindow.stdout.readline()
-              print(response)
     
     if SPEECH:
           speech_object.destroy()
