@@ -82,4 +82,8 @@ Then I would try to make it more beautiful
 30/11/2026: Small changement, I use PySide6 instead of PyQt5
 just up to data
 I must try CSS too, to make it look more modern
+I added streaming to the UI, it streams but with words...
+----TODO---
+For next time maybe, MAYBE stream with word???? (MAYBE TOO SLOW)
+TRY something beautiful
 5.2.2 Make something beautiful

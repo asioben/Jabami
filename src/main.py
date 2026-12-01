@@ -4,6 +4,7 @@ import json
 from text_to_speech import Speech
 import sys
 import subprocess
+from assitant_to_interface import MessageManager
 
 #flag
 #///
@@ -50,6 +51,8 @@ def main():
     text=True,
     bufsize=1
     )
+
+    messageManager = MessageManager(uiWindow)
     
     print("App ready")
 
@@ -74,14 +77,15 @@ def main():
          if(LISTEN_INPUT):
               loop, prompt = voice_object.listen(decorator,stop_message)
               if(len(prompt) != 0):
-                    chat_wrapper(prompt,messages,speech_object,SPEECH,MODEL)
+                    chat_wrapper(prompt,messages,messageManager,speech_object,SPEECH,MODEL)
          else:
               prompt = input(decorator)
               if prompt != stop_message:
-                    chat_wrapper(prompt,messages,None,False,MODEL)
+                    chat_wrapper(prompt,messages,messageManager,None,False,MODEL)
               else:
                    loop = False
-         if prompt != "" and uiWindow.poll() != False:
+                   messageManager.stop()
+         """if prompt != "" and uiWindow.poll() != False:
               #command = "Me: " + prompt + '\n' + "AI: " + str(messages[-1]["content"])
               if loop == False:
                    command = {"ACTION" : "STOP",
@@ -91,6 +95,7 @@ def main():
                          "DATA": messages[-1]["content"]}
               uiWindow.stdin.write(json.dumps(command) + "\n")
               uiWindow.stdin.flush()
+              """
     
     if SPEECH:
           speech_object.destroy()

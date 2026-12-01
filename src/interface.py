@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Signal, Qt
 
 class MessageBridge(QObject):
     message_received = Signal(str)
@@ -56,6 +56,7 @@ class WindowUI():
 
         self.window.setCentralWidget(self.container)
 
+        self.labels = []
         #self.box_text = []
 
     def run(self):
@@ -70,16 +71,12 @@ class WindowUI():
         match command["ACTION"]:
             case "ADD_TEXT":
                 self.add_text(command["DATA"])
+            case "STREAM_TEXT":
+                self.stream_text(command["DATA"])
             case "STOP":
                 self.App.exit()
             case _:
                 pass
-        """
-        if command["ACTION"] == "ADD_TEXT":
-            self.add_text(command["DATA"])
-        elif command["ACTION"] == "STOP":
-            self.App.exit()
-        """
 
     def add_text(self, text):
         #label definitions
@@ -87,10 +84,14 @@ class WindowUI():
         label.setAutoFillBackground(True)
         #label.setStyleSheet("")
         label.setText(text)
-        #label.setAlignment(Qt.AlignRight)
+        label.setAlignment(Qt.AlignRight)
 
         self.box_layout.addWidget(label)
+        self.labels.append(label)
         #self.box_text.append(text)
+
+    def stream_text(self, text):
+        self.labels[-1].setText(text)
 
 def main():
     App = QApplication(sys.argv)
