@@ -78,4 +78,8 @@ and communicate to the main program with files (or something else)
 5.2.3 We need to work on command/signals for pyqt5
 My goal is to add streaming to the UI, if I can
 Then I would try to make it more beautiful
+//
+30/11/2026: Small changement, I use PySide6 instead of PyQt5
+just up to data
+I must try CSS too, to make it look more modern
 5.2.2 Make something beautiful

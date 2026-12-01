@@ -2,7 +2,7 @@ import sys
 import threading
 import json
 
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QApplication, 
     QMainWindow, 
     QLabel, 
@@ -10,10 +10,10 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-from PyQt5.QtCore import QObject, pyqtSignal
+from PySide6.QtCore import QObject, Signal
 
 class MessageBridge(QObject):
-    message_received = pyqtSignal(str)
+    message_received = Signal(str)
 
 class MessageListener(threading.Thread):
     def __init__(self, bridge):
@@ -34,12 +34,14 @@ class Window(QMainWindow):
         self.setWindowTitle(title)
         self.resize(size[0], size[1])
 
-        self.show()
+        #self.show()
 
 class WindowUI():
-    def __init__(self, title, size, App):
+    def __init__(self, title, size, App, style):
+
         self.window = Window(title, size)
         self.App = App
+        self.style = style
         
         self.box_layout = QVBoxLayout()
 
@@ -56,19 +58,34 @@ class WindowUI():
 
         #self.box_text = []
 
+    def run(self):
+        self.window.show()
+        with open(self.style, "r") as file:
+            _style = file.read()
+            self.App.setStyleSheet(_style)
+
     def command_manager(self, message):
         #print(command)
         command = json.loads(message)
+        match command["ACTION"]:
+            case "ADD_TEXT":
+                self.add_text(command["DATA"])
+            case "STOP":
+                self.App.exit()
+            case _:
+                pass
+        """
         if command["ACTION"] == "ADD_TEXT":
             self.add_text(command["DATA"])
         elif command["ACTION"] == "STOP":
             self.App.exit()
+        """
 
     def add_text(self, text):
         #label definitions
         label = QLabel()
         label.setAutoFillBackground(True)
-        #label.setStyleSheet("background: blue")
+        #label.setStyleSheet("")
         label.setText(text)
         #label.setAlignment(Qt.AlignRight)
 
@@ -78,8 +95,8 @@ class WindowUI():
 def main():
     App = QApplication(sys.argv)
 
-    window = WindowUI("Jabami", (800, 600), App)
-    #window.add_text("test")
+    window = WindowUI("Jabami", (800, 600), App, "chat.css")
+    window.run()
     
     sys.exit(App.exec())
     #print(sys.stdin.readline())
